@@ -1,0 +1,9 @@
+target/
+*.log
+
+# Snapcraft
+*.snap
+.snapcraft/
+parts/
+prime/
+stage/

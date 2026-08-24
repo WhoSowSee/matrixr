@@ -1,0 +1,348 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 22 840 212"
+     fill="none">
+  <defs>
+    <style>
+      @keyframes m_stream {
+        0%, 5.999% {
+          transform: translateY(var(--from));
+          opacity: 0;
+        }
+
+        6% {
+          transform: translateY(var(--from));
+          opacity: 1;
+        }
+
+        94% {
+          transform: translateY(210px);
+          opacity: 1;
+        }
+
+        94.001%, 100% {
+          transform: translateY(210px);
+          opacity: 0;
+        }
+      }
+
+      .m_col {
+        opacity: 1;
+        animation: m_stream var(--dur) steps(var(--steps), end) infinite;
+        animation-delay: var(--delay);
+        animation-fill-mode: both;
+        font-family: monospace;
+        font-size: 0;
+        text-anchor: middle;
+      }
+
+      .m_tail,
+      .m_head {
+        font-size: 14px;
+      }
+
+      .m_tail {
+        fill: #a6e3a1;
+      }
+
+      .m_head {
+        fill: #cdd6f4;
+        font-weight: 900;
+      }
+
+      .teal-col .m_tail {
+        fill: #94e2d5;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .m_col {
+          animation: none;
+          opacity: 1;
+        }
+      }
+    </style>
+    <clipPath id="term-clip">
+      <rect x="18" y="58" width="220" height="172" rx="14" />
+    </clipPath>
+  </defs>
+
+  <g transform="translate(2 0)">
+    <!-- Terminal Window Form -->
+    <rect x="16" y="24" width="224" height="208" rx="16" fill="#111116" stroke="#333340" stroke-width="4"/>
+
+    <!-- Window Controls -->
+    <rect x="35" y="37" width="12" height="12" rx="3" fill="#bf616a"/>
+    <rect x="55" y="37" width="12" height="12" rx="3" fill="#ebcb8b"/>
+    <rect x="75" y="37" width="12" height="12" rx="3" fill="#a3be8c"/>
+
+    <!-- Terminal Prompt -->
+    <text x="136" y="48" text-anchor="middle" font-family="monospace" font-size="14" fill="#6b7089" letter-spacing="1">$ matrixr</text>
+
+    <!-- Matrix Code Droplets -->
+    <g clip-path="url(#term-clip)">
+
+      <!-- Column 1 -->
+      <g transform="translate(23.25, 0)">
+        <g class="m_col" transform="translate(0 60)" style="--dur: 2.5s; --delay: -0.657s; --from: -14px; --steps: 64;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">Z</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">4</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">T</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">X</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">0</tspan>
+            <tspan x="0" dy="14" class="m_head">W</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 2 -->
+      <g transform="translate(37.25, 0)">
+        <g class="m_col" transform="translate(0 58)" style="--dur: 3.2s; --delay: -0.617s; --from: -56px; --steps: 76;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">0</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">8</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">4</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">9</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">2</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">7</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">3</tspan>
+            <tspan x="0" dy="14" class="m_head">5</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 3 (Teal variant) -->
+      <g transform="translate(51.25, 0)">
+        <g class="m_col teal-col" transform="translate(0 110)" style="--dur: 1.9s; --delay: -0.147s; --from: 0px; --steps: 60;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">A</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">F</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">K</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.8">X</tspan>
+            <tspan x="0" dy="14" class="m_head">Z</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 4 -->
+      <g transform="translate(65.25, 0)">
+        <g class="m_col" transform="translate(0 58)" style="--dur: 2.8s; --delay: -2.122s; --from: -42px; --steps: 72;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">ﾅ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">ﾓ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">ﾆ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">ﾂ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">ｷ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">ｵ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">ｴ</tspan>
+            <tspan x="0" dy="14" class="m_head">ｱ</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 5 -->
+      <g transform="translate(79.25, 0)">
+        <g class="m_col" transform="translate(0 90)" style="--dur: 2.2s; --delay: -1.378s; --from: -28px; --steps: 68;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">P</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">Q</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">W</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">E</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">R</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">T</tspan>
+            <tspan x="0" dy="14" class="m_head">Y</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 6 -->
+      <g transform="translate(93.25, 0)">
+        <g class="m_col" transform="translate(0 58)" style="--dur: 3.6s; --delay: -1.016s; --from: -98px; --steps: 88;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.15">0</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">0</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">0</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">0</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.8">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.85">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">0</tspan>
+            <tspan x="0" dy="14" class="m_head">1</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 7 -->
+      <g transform="translate(107.25, 0)">
+        <g class="m_col" transform="translate(0 130)" style="--dur: 2.6s; --delay: -2.107s; --from: -14px; --steps: 64;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">ｸ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">ﾏ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">ｹ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">ｶ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">ﾘ</tspan>
+            <tspan x="0" dy="14" class="m_head">ﾎ</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 8 (Teal variant) -->
+      <g transform="translate(121.25, 0)">
+        <g class="m_col teal-col" transform="translate(0 58)" style="--dur: 3.0s; --delay: -2.135s; --from: -28px; --steps: 68;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">M</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">A</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">T</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">R</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">I</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.8">X</tspan>
+            <tspan x="0" dy="14" class="m_head">9</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 9 -->
+      <g transform="translate(135.25, 0)">
+        <g class="m_col" transform="translate(0 70)" style="--dur: 2.1s; --delay: -1.632s; --from: -14px; --steps: 64;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">0</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">5</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">8</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">3</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">2</tspan>
+            <tspan x="0" dy="14" class="m_head">1</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 10 -->
+      <g transform="translate(149.25, 0)">
+        <g class="m_col" transform="translate(0 58)" style="--dur: 3.4s; --delay: -1.231s; --from: -70px; --steps: 80;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">ｾ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">ｿ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">ﾀ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">ﾁ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">ﾂ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">ﾃ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">ﾄ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.8">ﾅ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">ﾆ</tspan>
+            <tspan x="0" dy="14" class="m_head">ﾇ</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 11 -->
+      <g transform="translate(163.25, 0)">
+        <g class="m_col" transform="translate(0 58)" style="--dur: 2.4s; --delay: -0.265s; --from: 0px; --steps: 60;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">X</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">Y</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">Z</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.8">A</tspan>
+            <tspan x="0" dy="14" class="m_head">B</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 12 -->
+      <g transform="translate(177.25, 0)">
+        <g class="m_col" transform="translate(0 114)" style="--dur: 2.9s; --delay: -2.161s; --from: -42px; --steps: 72;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">4</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">7</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">2</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">5</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.8">8</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">3</tspan>
+            <tspan x="0" dy="14" class="m_head">6</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 13 -->
+      <g transform="translate(191.25, 0)">
+        <g class="m_col" transform="translate(0 58)" style="--dur: 2.3s; --delay: -0.937s; --from: -28px; --steps: 68;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">ﾊ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">ﾐ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">ﾋ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">ｰ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">ｳ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">ｼ</tspan>
+            <tspan x="0" dy="14" class="m_head">ﾅ</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 14 -->
+      <g transform="translate(205.25, 0)">
+        <g class="m_col" transform="translate(0 100)" style="--dur: 3.1s; --delay: -1.533s; --from: -56px; --steps: 76;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">ｱ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">ｲ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">ｳ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">ｴ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">ｵ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">ｶ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">ｷ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">ｸ</tspan>
+            <tspan x="0" dy="14" class="m_head">ｹ</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 15 -->
+      <g transform="translate(219.25, 0)">
+        <g class="m_col" transform="translate(0 58)" style="--dur: 2.7s; --delay: -0.321s; --from: -84px; --steps: 84;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">9</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.15">2</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.2">7</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">4</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.4">0</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">6</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.6">1</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">8</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.8">5</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">3</tspan>
+            <tspan x="0" dy="14" class="m_head">7</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Column 16 -->
+      <g transform="translate(233.25, 0)">
+        <g class="m_col" transform="translate(0 80)" style="--dur: 3.3s; --delay: -2.242s; --from: -14px; --steps: 64;">
+          <text x="0" y="0">
+            <tspan x="0" dy="14" class="m_tail" opacity="0.1">ﾒ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.3">ﾗ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.5">ｺ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.7">ｰ</tspan>
+            <tspan x="0" dy="14" class="m_tail" opacity="0.9">ﾄ</tspan>
+            <tspan x="0" dy="14" class="m_head">ﾞ</tspan>
+          </text>
+        </g>
+      </g>
+
+    </g>
+  </g>
+
+  <text
+    x="270"
+    y="128"
+    text-anchor="start"
+    font-family="system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif"
+    font-weight="900"
+    font-size="140"
+    fill="#89b4fa"
+    opacity="0.95"
+    dominant-baseline="middle"
+    letter-spacing="-4"
+  >matrixr</text>
+</svg>

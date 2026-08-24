@@ -1,0 +1,25 @@
+name: matrixr
+base: core26
+version: git
+summary: Animated Matrix-style terminal screensaver
+description: |
+  matrixr renders configurable Matrix-style digital rain in the terminal.
+  It includes multiple character sets, colors, runtime controls, and a
+  depth mode with smooth near, middle, and far parallax.
+grade: stable
+confinement: strict
+license: MIT
+source-code: https://github.com/WhoSowSee/matrixr
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  matrixr:
+    command: bin/matrixr
+
+parts:
+  matrixr:
+    plugin: rust
+    source: .

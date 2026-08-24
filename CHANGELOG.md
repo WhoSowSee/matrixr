@@ -1,0 +1,12 @@
+# Changelog
+
+## [1.0.0] - 2026-08-24
+
+### Added
+
+- Animated Matrix-style terminal rain with independent resize-aware streams, alternate-screen rendering, optional TTY output, and terminal state restoration
+- CLI options for Deep Mode, asynchronous and old-style scrolling, live character mutation, Japanese, lambda, and legacy X-window character modes, bold rendering, named colors, rainbow mode, lock, screensaver, and Linux console support
+- Deep Mode with a distance-based RGB tail fade and smooth near, middle, and far parallax
+- Runtime controls for mode toggles, simulation speed, render FPS, pause, lock, and colors with transient status overlays and English QWERTY / Russian ЙЦУКЕН key-position support
+- `matrixr` library and executable with bilingual README documentation (EN/RU), an animated SVG icon, and preview assets
+- GitHub Actions CI and release automation for cross-platform binaries, Debian and Snap packages, checksums, and signed build provenance

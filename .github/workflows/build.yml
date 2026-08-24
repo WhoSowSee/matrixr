@@ -1,0 +1,472 @@
+name: CI and release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*.*.*"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PROJECT_NAME: matrixr
+  RUST_BACKTRACE: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Format, lint, test, and package
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup default stable
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+
+      - name: Run tests
+        run: cargo test --all-targets --all-features --locked
+
+      - name: Verify crates.io package
+        run: cargo package --locked
+
+      - name: Verify tag matches Cargo version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_version="${GITHUB_REF_NAME#v}"
+          cargo_version=$(cargo metadata --no-deps --format-version 1 --locked | jq -r '.packages[0].version')
+          if [[ "$tag_version" != "$cargo_version" ]]; then
+            echo "Tag version $tag_version does not match Cargo version $cargo_version" >&2
+            exit 1
+          fi
+
+  msrv:
+    name: Rust 1.88 MSRV
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install MSRV toolchain
+        run: |
+          rustup toolchain install 1.88 --profile minimal
+          rustup default 1.88
+
+      - name: Run tests on MSRV
+        run: cargo test --all-targets --all-features --locked
+
+  linux:
+    name: Linux target ${{ matrix.target }}
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    needs:
+      - quality
+      - msrv
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - aarch64-unknown-linux-gnu
+          - aarch64-unknown-linux-musl
+          - x86_64-unknown-linux-gnu
+          - x86_64-unknown-linux-musl
+          - i686-unknown-linux-gnu
+          - riscv64gc-unknown-linux-gnu
+          - sparc64-unknown-linux-gnu
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Install cross
+        uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc # v2.86.7
+        with:
+          tool: cross
+
+      - name: Build release binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cross build --release --locked --target "$TARGET"
+
+      - name: Package zip
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          zip -j "artifacts/${PROJECT_NAME}-${TARGET}.zip" \
+            "target/${TARGET}/release/${PROJECT_NAME}"
+
+      - name: Install cargo-deb
+        uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc # v2.86.7
+        with:
+          tool: cargo-deb
+
+      - name: Build deb package
+        env:
+          TARGET: ${{ matrix.target }}
+        run: >-
+          cargo deb
+          --no-build
+          --no-strip
+          --target "$TARGET"
+          --output "artifacts/${PROJECT_NAME}-${TARGET}.deb"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: matrixr-${{ matrix.target }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  macos:
+    name: macOS target ${{ matrix.target }}
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    needs:
+      - quality
+      - msrv
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - aarch64-apple-darwin
+          - x86_64-apple-darwin
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust toolchain
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add "$TARGET"
+
+      - name: Build release binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cargo build --release --locked --target "$TARGET"
+
+      - name: Package zip
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          zip -j "artifacts/${PROJECT_NAME}-${TARGET}.zip" \
+            "target/${TARGET}/release/${PROJECT_NAME}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: matrixr-${{ matrix.target }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  windows:
+    name: Windows target ${{ matrix.target }}
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    needs:
+      - quality
+      - msrv
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-pc-windows-msvc
+          - aarch64-pc-windows-msvc
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust toolchain
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add $env:TARGET
+
+      - name: Build release binary
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cargo build --release --locked --target "$env:TARGET"
+
+      - name: Package zip
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $binary = "target/$env:TARGET/release/${env:PROJECT_NAME}.exe"
+          $archive = "artifacts/${env:PROJECT_NAME}-$env:TARGET.zip"
+          Compress-Archive -Path $binary -DestinationPath $archive
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: matrixr-${{ matrix.target }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  snap:
+    name: Snap package ${{ matrix.arch }}
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    needs:
+      - quality
+      - msrv
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Build snap
+        id: snapcraft
+        uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1
+        with:
+          snapcraft-channel: 9.x/stable
+          snapcraft-args: --platform=${{ matrix.arch }}
+
+      - name: Collect snap
+        env:
+          SNAP_ARCH: ${{ matrix.arch }}
+          SNAP_PATH: ${{ steps.snapcraft.outputs.snap }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          cp "$SNAP_PATH" \
+            "artifacts/${PROJECT_NAME}-${SNAP_ARCH}.snap"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: matrixr-snap-${{ matrix.arch }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  release:
+    name: Publish GitHub release
+    if: github.ref_type == 'tag'
+    needs:
+      - quality
+      - msrv
+      - linux
+      - macos
+      - windows
+      - snap
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # Create the release and upload its assets.
+      id-token: write # Request the OIDC identity used for signing provenance.
+      attestations: write # Store signed provenance for release artifacts.
+
+    steps:
+      - name: Checkout tagged sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: dist
+          pattern: matrixr-*
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Set version
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+
+      - name: Extract tag metadata
+        id: tag_meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF#refs/tags/}"
+          version="${tag#v}"
+          commit=$(git rev-list -n 1 "$tag")
+          tag_message=$(git for-each-ref "refs/tags/$tag" --format='%(contents)')
+          if [[ -z "${tag_message//[$'\r\n\t ']/}" ]]; then
+            tag_message=$(git tag -l "$tag" --format='%(contents)')
+          fi
+          commit_message=$(git show -s --format=%B "$commit")
+          changelog_section=""
+          if [[ -f CHANGELOG.md ]]; then
+            changelog_section=$(awk -v ver="$version" '
+              function trim(str) {
+                sub(/^[[:space:]]+/, "", str)
+                sub(/[[:space:]]+$/, "", str)
+                return str
+              }
+              /^## \[/ {
+                heading = $0
+                sub(/^## \[/, "", heading)
+                sub(/\].*$/, "", heading)
+                heading = trim(heading)
+                if (found && heading != ver) {
+                  exit
+                }
+                if (!found && heading == ver) {
+                  found = 1
+                  next
+                }
+              }
+              found {
+                if (!printed && $0 ~ /^[[:space:]]*$/) {
+                  next
+                }
+                printed = 1
+                print
+              }
+            ' CHANGELOG.md)
+          fi
+          if [[ -n "$(printf '%s' "$changelog_section" | tr -d $'\r\n\t ')" ]]; then
+            message="$changelog_section"
+          elif [[ -n "$(printf '%s' "$tag_message" | tr -d $'\r\n\t ')" ]]; then
+            message="$tag_message"
+          else
+            message="$commit_message"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          printf 'message<<EOF\n%s\nEOF\n' "$message" >> "$GITHUB_OUTPUT"
+
+      - name: Generate GitHub release notes
+        id: gh_notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.tag_meta.outputs.tag }}
+          RELEASE_COMMIT: ${{ steps.tag_meta.outputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          response=$(gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f tag_name="$RELEASE_TAG" \
+            -f target_commitish="$RELEASE_COMMIT")
+          body=$(printf '%s' "$response" | jq -r '.body // ""')
+          printf 'body<<EOF\n%s\nEOF\n' "$body" >> "$GITHUB_OUTPUT"
+
+      - name: Add version to artifact names
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for file in dist/${PROJECT_NAME}-*; do
+            base=$(basename "$file")
+            suffix="${base#${PROJECT_NAME}-}"
+            mv -- "$file" "dist/${PROJECT_NAME}-${VERSION}-$suffix"
+          done
+
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum * > SHA256SUMS
+
+      - name: Attest release artifacts
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+          create-storage-record: false
+
+      - name: Compose release body
+        env:
+          TAG_MESSAGE: ${{ steps.tag_meta.outputs.message }}
+          GENERATED_NOTES: ${{ steps.gh_notes.outputs.body }}
+        shell: bash
+        run: |
+          {
+            printf '%s\n\n' "$TAG_MESSAGE"
+            echo '---'
+            echo
+            printf '%s\n' "$GENERATED_NOTES"
+          } > release-notes.md
+
+      - name: List packaged files
+        run: ls -la dist
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_flags=(--latest)
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+            release_flags=(--prerelease --latest=false)
+          fi
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --verify-tag \
+            --title "${PROJECT_NAME} ${VERSION}" \
+            --notes-file release-notes.md \
+            "${release_flags[@]}"
