@@ -231,10 +231,6 @@ impl RuntimeState {
     }
 
     fn update_render_fps(&mut self, render_fps: u16) -> LoopControl {
-        if render_fps == self.render_fps {
-            return LoopControl::Continue;
-        }
-
         self.render_fps = render_fps;
         self.show_status_message(format!("FPS: {render_fps} (d-/f+)"));
         LoopControl::RefreshRender

@@ -203,12 +203,20 @@ fn fps_hotkeys_adjust_by_one_and_clamp_to_supported_range() {
     assert_eq!(runtime.render_fps, 60);
 
     runtime.render_fps = 1;
-    runtime.handle_key(key('d'));
+    assert_eq!(runtime.handle_key(key('d')), LoopControl::RefreshRender);
     assert_eq!(runtime.render_fps, 1);
+    assert_eq!(
+        message_text(&runtime, Instant::now()),
+        Some("FPS: 1 (d-/f+)")
+    );
 
     runtime.render_fps = MAX_RENDER_FPS;
-    runtime.handle_key(key('f'));
+    assert_eq!(runtime.handle_key(key('f')), LoopControl::RefreshRender);
     assert_eq!(runtime.render_fps, MAX_RENDER_FPS);
+    assert_eq!(
+        message_text(&runtime, Instant::now()),
+        Some("FPS: 120 (d-/f+)")
+    );
 }
 
 #[test]
