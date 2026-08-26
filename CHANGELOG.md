@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1] - 2026-08-26
+
+### Added
+
+- Nix flake package, app, and development shell for x86_64 and ARM64 Linux, with a locked nixpkgs input, CI validation, and bilingual installation instructions
+
+### Fixed
+
+- Status overlay now shows the current FPS when decreasing at the minimum or increasing at the maximum limit
+
 ## [1.0.0] - 2026-08-24
 
 ### Added
