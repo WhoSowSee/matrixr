@@ -45,6 +45,15 @@
 cargo install matrixr
 ```
 
+### Через Nix (Flake)
+
+```bash
+nix run github:WhoSowSee/matrixr
+nix profile install github:WhoSowSee/matrixr
+```
+
+`nix run` запускает matrixr без установки, а `nix profile install` добавляет его в профиль Nix.
+
 ### Из исходного кода
 
 ```bash

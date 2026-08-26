@@ -45,6 +45,15 @@ After the package is published:
 cargo install matrixr
 ```
 
+### With Nix (Flake)
+
+```bash
+nix run github:WhoSowSee/matrixr
+nix profile install github:WhoSowSee/matrixr
+```
+
+Use `nix run` to try matrixr without installing it, or `nix profile install` to add it permanently to your Nix profile.
+
 ### From source
 
 ```bash
