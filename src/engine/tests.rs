@@ -1,13 +1,13 @@
 use rand::SeedableRng;
-use rand::rngs::StdRng;
+use rand::rngs::SmallRng;
 
 use super::{
     Charset, EngineFlags, MatrixState, TAIL_FADE_DISTANCE_LIMIT, VALUE_BAR, VALUE_DOT,
     VALUE_LAMBDA, VALUE_SPACE,
 };
 
-fn seeded_rng() -> StdRng {
-    StdRng::seed_from_u64(42)
+fn seeded_rng() -> SmallRng {
+    SmallRng::seed_from_u64(42)
 }
 
 #[test]

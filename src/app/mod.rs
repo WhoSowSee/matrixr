@@ -4,13 +4,14 @@ mod timing;
 
 use std::env;
 use std::io;
+use std::process;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crossterm::SynchronizedUpdate;
 use crossterm::event::{self, Event};
 use crossterm::terminal;
-use rand::rng;
+use rand::{SeedableRng, rngs::SmallRng};
 use thiserror::Error;
 
 use crate::config::Config;
@@ -38,7 +39,7 @@ pub fn run(config: Config) -> Result<(), AppError> {
 
     let _console_font = ConsoleFontGuard::new(config.console)?;
     let mut terminal = Terminal::new(config.tty.as_deref())?;
-    let mut rng = rng();
+    let mut rng = SmallRng::seed_from_u64(runtime_seed());
 
     let (width, height) = terminal::size().unwrap_or((80, 24));
     let mut matrix = MatrixState::new(width, height, &mut rng);
@@ -121,4 +122,12 @@ pub fn run(config: Config) -> Result<(), AppError> {
 
         thread::sleep(timing.sleep_duration(Instant::now(), runtime.update_delay()));
     }
+}
+
+fn runtime_seed() -> u64 {
+    let elapsed = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+
+    elapsed.as_secs().rotate_left(32) ^ u64::from(elapsed.subsec_nanos()) ^ u64::from(process::id())
 }

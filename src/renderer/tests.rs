@@ -1,6 +1,6 @@
 use crossterm::style::Color;
 use rand::SeedableRng;
-use rand::rngs::StdRng;
+use rand::rngs::SmallRng;
 
 use super::{
     MessagePosition, RenderOptions, deep_tail_color, draw_shortcuts_popup, message_overlay_layout,
@@ -35,7 +35,7 @@ fn visible_output(output: Vec<u8>) -> String {
 
 #[test]
 fn status_overlay_is_rendered_top_right_while_lock_overlay_stays_centered() {
-    let mut rng = StdRng::seed_from_u64(42);
+    let mut rng = SmallRng::seed_from_u64(42);
     let matrix = MatrixState::new(80, 24, &mut rng);
     let message = "FPS: 60 (d-/f+)";
 
