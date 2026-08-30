@@ -5,6 +5,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use crate::color::MatrixColor;
 use crate::config::{BoldMode, Config};
 use crate::engine::{Charset, EngineFlags};
+use crate::help::{popup_max_scroll, popup_page_size};
 use crate::renderer::{MessagePosition, RenderOptions};
 
 const LOCK_MESSAGE_DISPLAY_DURATION: Duration = Duration::from_secs(3);
@@ -33,6 +34,7 @@ pub(super) struct RuntimeState {
     xwindow: bool,
     console: bool,
     transient_message: Option<TimedMessage>,
+    shortcuts_scroll: Option<usize>,
 }
 
 impl RuntimeState {
@@ -59,6 +61,7 @@ impl RuntimeState {
             xwindow: config.xwindow,
             console: config.console,
             transient_message,
+            shortcuts_scroll: None,
         }
     }
 
@@ -68,6 +71,10 @@ impl RuntimeState {
 
     pub(super) fn render_fps(&self) -> u16 {
         self.render_fps
+    }
+
+    pub(super) fn shortcuts_visible(&self) -> bool {
+        self.shortcuts_scroll.is_some()
     }
 
     pub(super) fn engine_flags(&self) -> EngineFlags {
@@ -97,10 +104,11 @@ impl RuntimeState {
             console_or_xwindow: self.console || self.xwindow,
             old_style: self.old_style,
             message,
+            shortcuts_scroll: self.shortcuts_scroll,
         }
     }
 
-    pub(super) fn handle_key(&mut self, key: KeyEvent) -> LoopControl {
+    pub(super) fn handle_key(&mut self, key: KeyEvent, rows: u16) -> LoopControl {
         let code = match key.code {
             KeyCode::Char(ch) => KeyCode::Char(normalize_runtime_hotkey(ch, key.modifiers)),
             code => code,
@@ -108,7 +116,18 @@ impl RuntimeState {
 
         match key.kind {
             KeyEventKind::Press => {}
-            KeyEventKind::Repeat if matches!(&code, KeyCode::Char('d') | KeyCode::Char('f')) => {}
+            KeyEventKind::Repeat
+                if matches!(code, KeyCode::Char('d' | 'f'))
+                    || (self.shortcuts_visible()
+                        && matches!(
+                            code,
+                            KeyCode::Up
+                                | KeyCode::Down
+                                | KeyCode::PageUp
+                                | KeyCode::PageDown
+                                | KeyCode::Home
+                                | KeyCode::End
+                        )) => {}
             _ => return LoopControl::Continue,
         }
 
@@ -121,6 +140,10 @@ impl RuntimeState {
                 return LoopControl::Quit;
             }
             return LoopControl::Continue;
+        }
+
+        if self.handle_shortcuts_key(KeyEvent { code, ..key }, rows) {
+            return LoopControl::RefreshRender;
         }
 
         let KeyCode::Char(ch) = code else {
@@ -223,6 +246,41 @@ impl RuntimeState {
         }
     }
 
+    fn handle_shortcuts_key(&mut self, key: KeyEvent, rows: u16) -> bool {
+        if matches!(key.code, KeyCode::Char('~')) {
+            self.shortcuts_scroll = self.shortcuts_scroll.is_none().then_some(0);
+            return true;
+        }
+
+        let Some(scroll) = self.shortcuts_scroll.as_mut() else {
+            return false;
+        };
+        if key.modifiers.is_empty() {
+            let max_scroll = popup_max_scroll(rows);
+            let current = (*scroll).min(max_scroll);
+            let next = match key.code {
+                KeyCode::Up => Some(current.saturating_sub(1)),
+                KeyCode::Down => Some(current.saturating_add(1).min(max_scroll)),
+                KeyCode::PageUp => Some(current.saturating_sub(popup_page_size(rows))),
+                KeyCode::PageDown => Some(
+                    current
+                        .saturating_add(popup_page_size(rows))
+                        .min(max_scroll),
+                ),
+                KeyCode::Home => Some(0),
+                KeyCode::End => Some(max_scroll),
+                _ => None,
+            };
+            if let Some(next) = next {
+                *scroll = next;
+                return true;
+            }
+        }
+
+        self.shortcuts_scroll = None;
+        matches!(key.code, KeyCode::Esc)
+    }
+
     pub(super) fn message_for_render(&self, now: Instant) -> Option<(&str, MessagePosition)> {
         self.transient_message
             .as_ref()
@@ -291,6 +349,7 @@ fn normalize_runtime_hotkey(ch: char, modifiers: KeyModifiers) -> char {
     }
 
     match ch {
+        'Ё' => '~',
         'й' => 'q',
         'Й' => 'Q',
         'ф' => 'a',

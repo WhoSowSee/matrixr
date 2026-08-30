@@ -9,6 +9,7 @@ use rand::{Rng, RngExt};
 use crate::color::{MatrixColor, RAINBOW_COLORS};
 use crate::config::BoldMode;
 use crate::engine::{MatrixState, VALUE_BAR, VALUE_DOT, VALUE_EMPTY};
+use crate::help::render_popup;
 
 #[derive(Clone, Copy, PartialEq)]
 #[cfg_attr(test, derive(Debug, Eq))]
@@ -25,6 +26,7 @@ pub(crate) struct RenderOptions<'a> {
     pub(crate) console_or_xwindow: bool,
     pub(crate) old_style: bool,
     pub(crate) message: Option<(&'a str, MessagePosition)>,
+    pub(crate) shortcuts_scroll: Option<usize>,
 }
 
 pub(crate) fn clear_screen<W: Write>(writer: &mut W) -> io::Result<()> {
@@ -120,7 +122,39 @@ pub(crate) fn render_frame<W: Write, R: Rng>(
         draw_message_overlay(writer, matrix, message.0, &layout)?;
     }
 
+    if let Some(scroll) = options.shortcuts_scroll {
+        draw_shortcuts_popup(
+            writer,
+            matrix.width() as u16,
+            matrix.height() as u16,
+            scroll,
+        )?;
+    }
+
     writer.flush()
+}
+
+fn draw_shortcuts_popup<W: Write>(
+    writer: &mut W,
+    columns: u16,
+    rows: u16,
+    scroll: usize,
+) -> io::Result<()> {
+    let Some(popup) = render_popup(columns, rows, scroll) else {
+        return Ok(());
+    };
+
+    const DEFAULT_COLORS: &str = "\x1b[39;49m";
+
+    queue!(writer, Print(DEFAULT_COLORS))?;
+    for (row, line) in popup.lines.iter().enumerate() {
+        queue!(
+            writer,
+            MoveTo(popup.left, popup.top + row as u16),
+            Print(line)
+        )?;
+    }
+    Ok(())
 }
 
 fn deep_tail_color(color: MatrixColor, head_distance: usize, depth_plane: u8) -> Color {

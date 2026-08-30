@@ -7,6 +7,7 @@ use std::io;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crossterm::SynchronizedUpdate;
 use crossterm::event::{self, Event};
 use crossterm::terminal;
 use rand::rng;
@@ -52,16 +53,22 @@ pub fn run(config: Config) -> Result<(), AppError> {
             match event::read()? {
                 Event::Key(key) => {
                     let previous_update_delay = runtime.update_delay();
-                    let control = runtime.handle_key(key);
+                    let shortcuts_were_visible = runtime.shortcuts_visible();
+                    let control = runtime.handle_key(key, matrix.height() as u16);
                     if control == LoopControl::Quit {
                         return Ok(());
+                    }
+
+                    if shortcuts_were_visible && !runtime.shortcuts_visible() {
+                        // Rain skips alternate columns, so erase popup text between the streams.
+                        needs_redraw = true;
                     }
 
                     let now = Instant::now();
                     if runtime.update_delay() != previous_update_delay {
                         timing.next_simulation = now;
                     }
-                    if control == LoopControl::RefreshRender {
+                    if control == LoopControl::RefreshRender || needs_redraw {
                         timing.next_render = now;
                     }
                 }
@@ -84,30 +91,32 @@ pub fn run(config: Config) -> Result<(), AppError> {
 
         let render_now = Instant::now();
         if timing.take_render_due(render_now, runtime.render_fps()) {
-            if needs_redraw {
-                clear_screen(terminal.writer())?;
-                needs_redraw = false;
-            }
-
-            let current_overlay_message = runtime.message_for_render(render_now);
-            let previous_overlay_key = last_overlay_message
-                .as_ref()
-                .map(|(text, position)| (text.as_str(), *position));
-
-            if current_overlay_message != previous_overlay_key {
-                if let Some((previous_message, position)) = last_overlay_message.as_ref() {
-                    erase_message_overlay(terminal.writer(), &matrix, previous_message, *position)?;
+            terminal.writer().sync_update(|writer| -> io::Result<()> {
+                if needs_redraw {
+                    clear_screen(writer)?;
+                    needs_redraw = false;
                 }
-                last_overlay_message =
-                    current_overlay_message.map(|(text, position)| (text.to_owned(), position));
-            }
 
-            render_frame(
-                terminal.writer(),
-                &matrix,
-                &runtime.render_options(current_overlay_message),
-                &mut rng,
-            )?;
+                let current_overlay_message = runtime.message_for_render(render_now);
+                let previous_overlay_key = last_overlay_message
+                    .as_ref()
+                    .map(|(text, position)| (text.as_str(), *position));
+
+                if current_overlay_message != previous_overlay_key {
+                    if let Some((previous_message, position)) = last_overlay_message.as_ref() {
+                        erase_message_overlay(writer, &matrix, previous_message, *position)?;
+                    }
+                    last_overlay_message =
+                        current_overlay_message.map(|(text, position)| (text.to_owned(), position));
+                }
+
+                render_frame(
+                    writer,
+                    &matrix,
+                    &runtime.render_options(current_overlay_message),
+                    &mut rng,
+                )
+            })??;
         }
 
         thread::sleep(timing.sleep_duration(Instant::now(), runtime.update_delay()));

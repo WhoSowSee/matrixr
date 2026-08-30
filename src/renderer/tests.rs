@@ -3,7 +3,8 @@ use rand::SeedableRng;
 use rand::rngs::StdRng;
 
 use super::{
-    MessagePosition, RenderOptions, deep_tail_color, message_overlay_layout, render_frame,
+    MessagePosition, RenderOptions, deep_tail_color, draw_shortcuts_popup, message_overlay_layout,
+    render_frame,
 };
 use crate::color::MatrixColor;
 use crate::config::BoldMode;
@@ -55,6 +56,7 @@ fn status_overlay_is_rendered_top_right_while_lock_overlay_stays_centered() {
         console_or_xwindow: false,
         old_style: false,
         message: Some((message, MessagePosition::TopRight)),
+        shortcuts_scroll: None,
     };
     let mut output = Vec::new();
     render_frame(&mut output, &matrix, &options, &mut rng).unwrap();
@@ -76,4 +78,15 @@ fn deep_tail_restores_the_initial_continuous_depth_curve() {
             Color::Rgb { r, g, b }
         );
     }
+}
+
+#[test]
+fn shortcuts_popup_uses_terminal_default_colors() {
+    let mut output = Vec::new();
+
+    draw_shortcuts_popup(&mut output, 80, 24, 0).unwrap();
+
+    let rendered = String::from_utf8_lossy(&output);
+    assert!(rendered.starts_with("\x1b[39;49m"));
+    assert!(rendered.contains("Shortcuts"));
 }

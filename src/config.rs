@@ -185,6 +185,7 @@ pub fn usage_text(binary_name: &str) -> String {
   -t [tty]: Set tty to use
 
  Runtime-only hotkeys (no CLI flag):
+  ~: Show / hide shortcuts popup
   q: Quit
   Ctrl+C: Quit (unless locked)
   p / P: Pause / resume

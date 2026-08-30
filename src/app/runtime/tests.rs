@@ -23,6 +23,7 @@ fn key_with_kind(ch: char, kind: KeyEventKind) -> KeyEvent {
 #[test]
 fn russian_layout_hotkeys_follow_qwerty_key_positions() {
     for (russian, english) in [
+        ('Ё', '~'),
         ('й', 'q'),
         ('В', 'D'),
         ('в', 'd'),
@@ -59,22 +60,22 @@ fn russian_layout_hotkeys_follow_qwerty_key_positions() {
     );
 
     let mut runtime = RuntimeState::from_config(Config::default());
-    assert_eq!(runtime.handle_key(key('В')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('В'), 24), LoopControl::RefreshRender);
     assert!(runtime.deep);
     assert_eq!(
-        runtime.handle_key(key_with_kind('в', KeyEventKind::Repeat)),
+        runtime.handle_key(key_with_kind('в', KeyEventKind::Repeat), 24),
         LoopControl::RefreshRender
     );
     assert_eq!(runtime.render_fps, DEFAULT_RENDER_FPS - 1);
 
     let mut blue = key(';');
     blue.modifiers = KeyModifiers::SHIFT;
-    assert_eq!(runtime.handle_key(blue), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(blue, 24), LoopControl::RefreshRender);
     assert_eq!(runtime.color, crate::color::MatrixColor::Blue);
 
     let mut ctrl_c = key('с');
     ctrl_c.modifiers = KeyModifiers::CONTROL;
-    assert_eq!(runtime.handle_key(ctrl_c), LoopControl::Quit);
+    assert_eq!(runtime.handle_key(ctrl_c, 24), LoopControl::Quit);
 }
 
 fn message_text(runtime: &RuntimeState, now: Instant) -> Option<&str> {
@@ -85,21 +86,21 @@ fn message_text(runtime: &RuntimeState, now: Instant) -> Option<&str> {
 fn lock_toggles_and_quit_behavior_follows_lock_state() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
-    assert_eq!(runtime.handle_key(key('L')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('L'), 24), LoopControl::RefreshRender);
     assert!(runtime.lock);
     assert_eq!(
         message_text(&runtime, Instant::now()),
         Some(LOCK_MESSAGE_TEXT)
     );
-    assert_eq!(runtime.handle_key(key('q')), LoopControl::Continue);
+    assert_eq!(runtime.handle_key(key('q'), 24), LoopControl::Continue);
 
-    assert_eq!(runtime.handle_key(key('L')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('L'), 24), LoopControl::RefreshRender);
     assert!(!runtime.lock);
     assert_eq!(
         message_text(&runtime, Instant::now()),
         Some(UNLOCK_MESSAGE_TEXT)
     );
-    assert_eq!(runtime.handle_key(key('q')), LoopControl::Quit);
+    assert_eq!(runtime.handle_key(key('q'), 24), LoopControl::Quit);
 
     let config = Config {
         lock: true,
@@ -111,7 +112,7 @@ fn lock_toggles_and_quit_behavior_follows_lock_state() {
         message_text(&startup_locked, Instant::now()),
         Some(LOCK_MESSAGE_TEXT)
     );
-    startup_locked.handle_key(key('L'));
+    startup_locked.handle_key(key('L'), 24);
     assert!(!startup_locked.lock);
     assert_eq!(
         message_text(&startup_locked, Instant::now()),
@@ -123,7 +124,7 @@ fn lock_toggles_and_quit_behavior_follows_lock_state() {
 fn auto_lock_message_hides_after_timeout() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
-    runtime.handle_key(key('L'));
+    runtime.handle_key(key('L'), 24);
     let now = Instant::now();
     assert_eq!(message_text(&runtime, now), Some(LOCK_MESSAGE_TEXT));
 
@@ -139,11 +140,11 @@ fn auto_lock_message_hides_after_timeout() {
 fn classic_toggle_updates_charset_used_for_future_symbols() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
-    assert_eq!(runtime.handle_key(key('c')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('c'), 24), LoopControl::RefreshRender);
     assert!(runtime.classic);
     assert_eq!(runtime.charset(), Charset::from_modes(true, false));
 
-    assert_eq!(runtime.handle_key(key('c')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('c'), 24), LoopControl::RefreshRender);
     assert!(!runtime.classic);
     assert_eq!(runtime.charset(), Charset::from_modes(false, false));
 }
@@ -152,14 +153,14 @@ fn classic_toggle_updates_charset_used_for_future_symbols() {
 fn lambda_toggle_updates_charset_used_for_future_symbols() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
-    assert_eq!(runtime.handle_key(key('m')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('m'), 24), LoopControl::RefreshRender);
     assert!(runtime.lambda_mode);
     assert_eq!(
         runtime.charset(),
         Charset::from_modes(false, false).with_lambda_mode(true)
     );
 
-    assert_eq!(runtime.handle_key(key('m')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('m'), 24), LoopControl::RefreshRender);
     assert!(!runtime.lambda_mode);
     assert_eq!(runtime.charset(), Charset::from_modes(false, false));
 }
@@ -179,16 +180,16 @@ fn uppercase_d_toggles_deep_mode_without_replacing_lowercase_fps_control() {
         ..Config::default()
     });
 
-    assert_eq!(runtime.handle_key(key('D')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('D'), 24), LoopControl::RefreshRender);
     assert!(!runtime.deep);
 
-    assert_eq!(runtime.handle_key(key('D')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('D'), 24), LoopControl::RefreshRender);
     assert!(runtime.engine_flags().deep);
     assert!(runtime.render_options(None).deep);
     assert_eq!(message_text(&runtime, Instant::now()), Some("Deep: on"));
 
     let initial_fps = runtime.render_fps;
-    assert_eq!(runtime.handle_key(key('d')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('d'), 24), LoopControl::RefreshRender);
     assert!(runtime.deep);
     assert_eq!(runtime.render_fps, initial_fps - 1);
 }
@@ -197,13 +198,13 @@ fn uppercase_d_toggles_deep_mode_without_replacing_lowercase_fps_control() {
 fn fps_hotkeys_adjust_by_one_and_clamp_to_supported_range() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
-    runtime.handle_key(key('d'));
+    runtime.handle_key(key('d'), 24);
     assert_eq!(runtime.render_fps, 59);
-    runtime.handle_key(key('f'));
+    runtime.handle_key(key('f'), 24);
     assert_eq!(runtime.render_fps, 60);
 
     runtime.render_fps = 1;
-    assert_eq!(runtime.handle_key(key('d')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('d'), 24), LoopControl::RefreshRender);
     assert_eq!(runtime.render_fps, 1);
     assert_eq!(
         message_text(&runtime, Instant::now()),
@@ -211,7 +212,7 @@ fn fps_hotkeys_adjust_by_one_and_clamp_to_supported_range() {
     );
 
     runtime.render_fps = MAX_RENDER_FPS;
-    assert_eq!(runtime.handle_key(key('f')), LoopControl::RefreshRender);
+    assert_eq!(runtime.handle_key(key('f'), 24), LoopControl::RefreshRender);
     assert_eq!(runtime.render_fps, MAX_RENDER_FPS);
     assert_eq!(
         message_text(&runtime, Instant::now()),
@@ -224,19 +225,19 @@ fn key_repeat_is_limited_to_fps_controls_and_release_is_ignored() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
     assert_eq!(
-        runtime.handle_key(key_with_kind('d', KeyEventKind::Repeat)),
+        runtime.handle_key(key_with_kind('d', KeyEventKind::Repeat), 24),
         LoopControl::RefreshRender
     );
     assert_eq!(runtime.render_fps, DEFAULT_RENDER_FPS - 1);
     assert_eq!(
-        runtime.handle_key(key_with_kind('f', KeyEventKind::Repeat)),
+        runtime.handle_key(key_with_kind('f', KeyEventKind::Repeat), 24),
         LoopControl::RefreshRender
     );
     assert_eq!(runtime.render_fps, DEFAULT_RENDER_FPS);
 
     for ch in ['c', 'm', 'r', 'p', 'L', 'D'] {
         assert_eq!(
-            runtime.handle_key(key_with_kind(ch, KeyEventKind::Repeat)),
+            runtime.handle_key(key_with_kind(ch, KeyEventKind::Repeat), 24),
             LoopControl::Continue
         );
     }
@@ -248,7 +249,7 @@ fn key_repeat_is_limited_to_fps_controls_and_release_is_ignored() {
 
     for ch in ['f', 'q', 'c'] {
         assert_eq!(
-            runtime.handle_key(key_with_kind(ch, KeyEventKind::Release)),
+            runtime.handle_key(key_with_kind(ch, KeyEventKind::Release), 24),
             LoopControl::Continue
         );
     }
@@ -260,7 +261,7 @@ fn key_repeat_is_limited_to_fps_controls_and_release_is_ignored() {
 fn runtime_changes_update_values_and_top_right_status() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
-    runtime.handle_key(key('f'));
+    runtime.handle_key(key('f'), 24);
     assert_eq!(
         message_text(&runtime, Instant::now()),
         Some("FPS: 61 (d-/f+)")
@@ -273,23 +274,23 @@ fn runtime_changes_update_values_and_top_right_status() {
         Some(MessagePosition::TopRight)
     );
 
-    runtime.handle_key(key('7'));
+    runtime.handle_key(key('7'), 24);
     assert_eq!(
         message_text(&runtime, Instant::now()),
         Some("Speed: 7 (0-9)")
     );
 
-    runtime.handle_key(key('a'));
+    runtime.handle_key(key('a'), 24);
     assert!(runtime.asynchronous);
     assert_eq!(
         message_text(&runtime, Instant::now()),
         Some("Asynchronous: on")
     );
 
-    runtime.handle_key(key('r'));
+    runtime.handle_key(key('r'), 24);
     assert!(runtime.rainbow);
     assert_eq!(message_text(&runtime, Instant::now()), Some("Rainbow: on"));
-    runtime.handle_key(key('r'));
+    runtime.handle_key(key('r'), 24);
     assert!(!runtime.rainbow);
     assert_eq!(message_text(&runtime, Instant::now()), Some("Rainbow: off"));
 }
@@ -298,15 +299,46 @@ fn runtime_changes_update_values_and_top_right_status() {
 fn speed_and_fps_hotkeys_change_only_their_own_setting() {
     let mut runtime = RuntimeState::from_config(Config::default());
 
-    runtime.handle_key(key('7'));
+    runtime.handle_key(key('7'), 24);
     assert_eq!(runtime.update_delay, 7);
     assert_eq!(runtime.render_fps, DEFAULT_RENDER_FPS);
 
-    runtime.handle_key(key('0'));
+    runtime.handle_key(key('0'), 24);
     assert_eq!(runtime.update_delay, 0);
     assert_eq!(runtime.render_fps, DEFAULT_RENDER_FPS);
 
-    runtime.handle_key(key('d'));
+    runtime.handle_key(key('d'), 24);
     assert_eq!(runtime.update_delay, 0);
     assert_eq!(runtime.render_fps, DEFAULT_RENDER_FPS - 1);
+}
+
+#[test]
+fn shortcuts_popup_interactions() {
+    let mut runtime = RuntimeState::from_config(Config::default());
+    let rows = 7;
+    let named_key = |code| KeyEvent::new(code, KeyModifiers::NONE);
+
+    runtime.handle_key(key('~'), rows);
+    runtime.handle_key(
+        KeyEvent::new_with_kind(KeyCode::Down, KeyModifiers::NONE, KeyEventKind::Repeat),
+        rows,
+    );
+    assert_eq!(runtime.shortcuts_scroll, Some(1));
+
+    runtime.handle_key(named_key(KeyCode::End), rows);
+    assert_eq!(
+        runtime.shortcuts_scroll,
+        Some(crate::help::popup_max_scroll(rows))
+    );
+    runtime.handle_key(key('~'), rows);
+    assert_eq!(runtime.shortcuts_scroll, None);
+
+    runtime.handle_key(key('~'), rows);
+    runtime.handle_key(named_key(KeyCode::Esc), rows);
+    assert_eq!(runtime.shortcuts_scroll, None);
+
+    runtime.handle_key(key('~'), rows);
+    runtime.handle_key(key('r'), rows);
+    assert!(runtime.rainbow);
+    assert_eq!(runtime.shortcuts_scroll, None);
 }

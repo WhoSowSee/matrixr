@@ -109,6 +109,7 @@ matrixr -[DabBcfhlsmVxk] [-u speed] [-C color] [-t tty]
 
 | Key | Action |
 | --- | --- |
+| <code>~</code> | Toggle the centered keyboard shortcuts popup |
 | <code>q</code> | Quit when not locked |
 | <code>Ctrl+C</code> | Quit when not locked |
 | <code>D</code> | Toggle Deep Mode without clearing existing streams |
