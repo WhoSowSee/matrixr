@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use crossterm::event::{self, Event};
 use crossterm::terminal;
-use rand::thread_rng;
+use rand::rng;
 use thiserror::Error;
 
 use crate::config::Config;
@@ -37,7 +37,7 @@ pub fn run(config: Config) -> Result<(), AppError> {
 
     let _console_font = ConsoleFontGuard::new(config.console)?;
     let mut terminal = Terminal::new(config.tty.as_deref())?;
-    let mut rng = thread_rng();
+    let mut rng = rng();
 
     let (width, height) = terminal::size().unwrap_or((80, 24));
     let mut matrix = MatrixState::new(width, height, &mut rng);

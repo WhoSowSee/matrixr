@@ -1,4 +1,4 @@
-use rand::Rng;
+use rand::{Rng, RngExt};
 
 pub(crate) const VALUE_EMPTY: i32 = -1;
 const VALUE_SPACE: i32 = ' ' as i32;
@@ -66,12 +66,12 @@ impl Charset {
         if self.lambda_mode {
             VALUE_LAMBDA
         } else {
-            rng.gen_range(self.rand_min..self.high_num)
+            rng.random_range(self.rand_min..self.high_num)
         }
     }
 
     fn random_oldstyle_selector<R: Rng>(&self, rng: &mut R) -> i32 {
-        rng.gen_range(self.rand_min..self.high_num + 8)
+        rng.random_range(self.rand_min..self.high_num + 8)
     }
 }
 
@@ -101,10 +101,10 @@ impl MatrixState {
                 .collect(),
         };
         for col in (0..state.width).step_by(2) {
-            state.spaces[col] = rng.gen_range(1..=state.height);
-            state.lengths[col] = rng.gen_range(3..=state.max_stream_length());
+            state.spaces[col] = rng.random_range(1..=state.height);
+            state.lengths[col] = rng.random_range(3..=state.max_stream_length());
             state.set_value(1, col, VALUE_SPACE);
-            state.updates[col] = rng.gen_range(1..=3);
+            state.updates[col] = rng.random_range(1..=3);
         }
         state
     }
@@ -234,12 +234,12 @@ impl MatrixState {
                 self.set_value(0, col, VALUE_SPACE);
                 self.spaces[col] -= 1;
             } else {
-                if rng.gen_ratio(1, 3) {
+                if rng.random_ratio(1, 3) {
                     self.set_value(0, col, VALUE_DOT);
                 } else {
                     self.set_value(0, col, charset.random_symbol(rng));
                 }
-                self.spaces[col] = rng.gen_range(1..=self.height);
+                self.spaces[col] = rng.random_range(1..=self.height);
             }
         } else if random > charset.high_num && below != VALUE_BAR {
             self.set_value(0, col, VALUE_SPACE);
@@ -261,9 +261,9 @@ impl MatrixState {
             if self.spaces[col] > 0 {
                 self.spaces[col] -= 1;
             } else {
-                self.lengths[col] = rng.gen_range(3..=self.max_stream_length());
+                self.lengths[col] = rng.random_range(3..=self.max_stream_length());
                 self.set_value(0, col, charset.random_symbol(rng));
-                self.spaces[col] = rng.gen_range(1..=self.height);
+                self.spaces[col] = rng.random_range(1..=self.height);
             }
         }
 
@@ -282,7 +282,7 @@ impl MatrixState {
             let mut y = 0usize;
             while i <= self.height && !self.is_blank_at(i, col) {
                 self.set_head(i, col, false);
-                if dynamic_chars && rng.gen_ratio(1, 8) {
+                if dynamic_chars && rng.random_ratio(1, 8) {
                     self.set_value(i, col, charset.random_symbol(rng));
                 }
                 i += 1;

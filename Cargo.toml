@@ -11,7 +11,7 @@ documentation = "https://docs.rs/matrixr"
 readme = "README.md"
 categories = ["command-line-utilities", "games"]
 keywords = ["terminal", "screensaver", "matrix", "animation", "tui"]
-exclude = [".github/", "snap/", "target/"]
+exclude = [".github/", "snap/", "flake.nix", "flake.lock"]
 
 [lib]
 name = "matrixr"
@@ -21,9 +21,9 @@ name = "matrixr"
 path = "src/main.rs"
 
 [dependencies]
-crossterm = "0.28"
-rand = "0.8"
-thiserror = "1.0"
+crossterm = "0.29"
+rand = "0.10"
+thiserror = "2.0"
 
 [profile.release]
 opt-level = 3

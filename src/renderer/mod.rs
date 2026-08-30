@@ -4,7 +4,7 @@ use crossterm::cursor::MoveTo;
 use crossterm::queue;
 use crossterm::style::{Attribute, Color, Print, ResetColor, SetAttribute, SetForegroundColor};
 use crossterm::terminal::{Clear, ClearType};
-use rand::Rng;
+use rand::{Rng, RngExt};
 
 use crate::color::{MatrixColor, RAINBOW_COLORS};
 use crate::config::BoldMode;
@@ -75,7 +75,7 @@ pub(crate) fn render_frame<W: Write, R: Rng>(
                 )
             } else {
                 let matrix_color = if options.rainbow {
-                    RAINBOW_COLORS[rng.gen_range(0..RAINBOW_COLORS.len())]
+                    RAINBOW_COLORS[rng.random_range(0..RAINBOW_COLORS.len())]
                 } else {
                     options.color
                 };
