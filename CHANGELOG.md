@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.0] - 2026-08-31
+
+### Features
+
+- Added: centered, scrollable keyboard shortcuts popup with `~` toggle and keyboard navigation
+
+### Bug Fixes
+
+- Fixed: SPARC64 builds by replacing the system-seeded thread RNG with a locally seeded `SmallRng`
+
+### Maintenance
+
+- Updated: Cargo dependencies to crossterm 0.29, rand 0.10, and thiserror 2.0 with the required API adaptations
+- Trimmed: Cargo dependency features to remove unused transitive crates
+- Updated: pinned GitHub Actions versions across CI and release jobs
+
 ## [1.0.1] - 2026-08-26
 
 ### Added
